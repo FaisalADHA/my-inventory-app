@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skydash Inventory</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  </head>
+  <body>
+    <div id="auth-wrapper">
+      <div class="card card-skydash" style="width: 400px; padding: 40px">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold text-primary">SkyInventory</h2>
+          <p class="text-muted">Silakan masuk untuk melanjutkan.</p>
+        </div>
+        <div id="login-section">
+          <div class="mb-3"><input type="text" id="login-user-id" class="form-control form-control-lg" placeholder="User ID" /></div>
+          <div class="mb-3"><input type="password" id="login-password" class="form-control form-control-lg" placeholder="Password" /></div>
+          <button id="btn-login" class="btn btn-primary w-100 py-2 btn-lg mb-3">Masuk</button>
+          <div class="text-center">
+            <small>Belum punya akun? <a href="#" onclick="showSignUp()" class="text-primary fw-bold">Daftar</a></small>
+          </div>
+        </div>
+        <div id="signup-section" class="hidden">
+          <div class="mb-3"><input type="text" id="reg-user-id" class="form-control" placeholder="Buat User ID" /></div>
+          <div class="mb-3"><input type="email" id="reg-email" class="form-control" placeholder="Email" /></div>
+          <div class="mb-3"><input type="password" id="reg-password" class="form-control" placeholder="Password" /></div>
+          <button id="btn-kirim-otp" class="btn btn-primary w-100 py-2">Daftar Akun</button>
+          <div class="text-center mt-3">
+            <small>Sudah punya akun? <a href="#" onclick="showLogin()" class="text-primary">Login</a></small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard-section" class="hidden dashboard-container">
+      <nav class="sidebar">
+        <div class="sidebar-header">SkyInventory</div>
+        <ul class="menu-list">
+          <li>
+            <a href="#" onclick="bukaDashboard()" id="menu-dashboard" class="active"><i class="fas fa-th-large"></i>Dashboard</a>
+          </li>
+          <li>
+            <a href="#" onclick="bukaDataBarang()" id="menu-barang"><i class="fas fa-boxes"></i>Data Barang</a>
+          </li>
+          <li>
+            <a href="#" onclick="bukaPengaturan()" id="menu-settings"><i class="fas fa-cog"></i>Pengaturan</a>
+          </li>
+          <li style="margin-top: 50px">
+            <a href="#" onclick="logout()" class="text-danger"><i class="fas fa-sign-out-alt"></i>Logout</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="main-content">
+        <div class="top-bar">
+          <div class="welcome-text">
+            <h3>Selamat Datang, <span id="sidebar-username" class="text-primary">User</span></h3>
+            <p>Berikut adalah ringkasan inventaris Anda hari ini.</p>
+          </div>
+          <div class="user-profile-top">
+            <div class="text-end me-2">
+              <small class="d-block text-muted" style="font-size: 10px">WAKTU SERVER</small>
+              <span id="display-login-time" class="fw-bold text-dark" style="font-size: 14px">-</span>
+            </div>
+            <div class="avatar-circle" id="avatar-initial" onclick="bukaProfile()" title="Klik untuk Profil" style="cursor: pointer">U</div>
+          </div>
+        </div>
+
+        <div id="content-home" class="content-wrapper">
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <div class="card-skydash h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="card-title m-0">Statistik Device Name</h5>
+                  <i class="fas fa-laptop text-primary fs-4"></i>
+                </div>
+                <div style="height: 250px; width: 100%">
+                  <canvas id="deviceChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+              <div class="card-skydash h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="card-title m-0">Statistik Kondisi</h5>
+                  <i class="fas fa-chart-pie text-warning fs-4"></i>
+                </div>
+                <div style="height: 250px; width: 100%">
+                  <canvas id="dashboardChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-4">
+              <div class="card-skydash d-flex align-items-center">
+                <div class="fs-1 text-primary me-3"><i class="fas fa-box-open"></i></div>
+                <div>
+                  <p class="text-muted mb-1">Total Aset</p>
+                  <h3 class="fw-bold m-0" id="total-asset-count">0</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-4">
+              <div class="card-skydash d-flex align-items-center">
+                <div class="fs-1 text-success me-3"><i class="fas fa-dollar-sign"></i></div>
+                <div>
+                  <p class="text-muted mb-1">Total Nilai (Estimasi)</p>
+                  <h3 class="fw-bold m-0" id="total-asset-value">0</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="content-barang" class="content-wrapper hidden">
+          <div class="card-skydash">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+              <h4 class="card-title m-0">Data Inventaris</h4>
+              <div class="d-flex gap-2">
+                <input type="text" id="search-input" class="form-control" placeholder="Cari Device, User, SN..." onkeyup="searchBarang()" style="width: 250px" />
+                <button class="btn btn-primary btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalTambahBarang"><i class="fas fa-plus me-1"></i> Tambah</button>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mb-3 justify-content-end">
+              <input type="file" id="input-file-import" class="d-none" accept=".csv" onchange="prosesImportBarang(this)" />
+              <button class="btn btn-outline-success btn-sm" onclick="document.getElementById('input-file-import').click()"><i class="fas fa-file-csv"></i> Import</button>
+              <button class="btn btn-outline-primary btn-sm" onclick="exportDataBarang()"><i class="fas fa-download"></i> Export</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="hapusSemuaDataBarang()"><i class="fas fa-trash"></i> Reset</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                  <tr>
+                    <th>No</th>
+                    <th>Device Name</th>
+                    <th>User</th>
+                    <th>SN</th>
+                    <th>ID</th>
+                    <th>Dept</th>
+                    <th>Receive Date</th>
+                    <th>Condition</th>
+                    <th>Value (Rp)</th>
+                    <th>Qty</th>
+                    <th>Remark</th>
+                    <th class="text-center" style="width: 120px">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-barang-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="content-profile" class="content-wrapper hidden">
+          <div class="row">
+            <div class="col-md-4 mb-4">
+              <div class="card-skydash text-center h-100">
+                <div class="mt-4 mb-3">
+                  <div class="avatar-circle mx-auto" style="width: 100px; height: 100px; font-size: 40px" id="profile-avatar-big">U</div>
+                </div>
+                <h4 class="fw-bold" id="profile-display-name">User</h4>
+                <p class="text-muted">Administrator</p>
+                <hr />
+                <div class="text-start px-3">
+                  <label class="small text-muted fw-bold">User ID (Permanen)</label>
+                  <input type="text" id="profile-user-id" class="form-control mb-3" readonly style="background-color: #e9ecef" />
+
+                  <label class="small text-muted fw-bold">Tanggal Bergabung</label>
+                  <p id="profile-join-date">-</p>
+                </div>
+                <div class="mt-auto mb-3 px-3">
+                  <button class="btn btn-outline-danger w-100" onclick="hapusAkunPermanen()"><i class="fas fa-trash-alt me-2"></i>Hapus Akun Permanen</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-8">
+              <div class="card-skydash mb-4">
+                <h5 class="card-title text-primary"><i class="fas fa-envelope me-2"></i>Pengaturan Email</h5>
+                <div class="mb-3">
+                  <label class="form-label">Alamat Email</label>
+                  <div class="input-group">
+                    <input type="email" id="profile-email" class="form-control" placeholder="Masukkan email baru" />
+                    <button class="btn btn-primary" onclick="updateEmailUser()"><i class="fas fa-save me-1"></i> Simpan Email</button>
+                  </div>
+                  <small class="text-muted">Klik simpan untuk memperbarui email ke database.</small>
+                </div>
+              </div>
+
+              <div class="card-skydash">
+                <h5 class="card-title text-warning"><i class="fas fa-key me-2"></i>Ganti Password</h5>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Password Lama</label>
+                    <input type="password" id="profile-pass-old" class="form-control" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Password Baru</label>
+                    <input type="password" id="profile-pass-new" class="form-control" />
+                  </div>
+                </div>
+                <button class="btn btn-warning w-100 text-white" onclick="gantiPasswordUser()"><i class="fas fa-check-circle me-1"></i> Update Password</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="content-settings" class="content-wrapper hidden">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="card-skydash">
+                <h4 class="card-title">Pengaturan</h4>
+                <div class="d-flex justify-content-between align-items-center p-3 rounded" style="background: var(--bg-body)">
+                  <div><h6 class="fw-bold mb-1">Mode Gelap</h6></div>
+                  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="checkbox-theme" onclick="toggleTheme()" style="transform: scale(1.5)" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalTambahBarang" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 20px; border: none">
+          <div class="modal-header bg-primary text-white" style="border-radius: 20px 20px 0 0">
+            <h5 class="modal-title fw-bold">Input Data Baru</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4 bg-white">
+            <form id="form-tambah-barang" onsubmit="event.preventDefault(); simpanBarang();">
+              <div class="row">
+                <div class="col-md-6 mb-3"><label>Device Name</label><input type="text" id="add-device-name" class="form-control" required /></div>
+                <div class="col-md-6 mb-3"><label>User</label><input type="text" id="add-user" class="form-control" /></div>
+
+                <div class="col-md-4 mb-3"><label>SN (Serial No)</label><input type="text" id="add-sn" class="form-control" /></div>
+                <div class="col-md-4 mb-3"><label>ID (Asset ID)</label><input type="text" id="add-id" class="form-control" /></div>
+                <div class="col-md-4 mb-3"><label>Dept</label><input type="text" id="add-dept" class="form-control" /></div>
+
+                <div class="col-md-6 mb-3"><label>Receive Date</label><input type="date" id="add-receive-date" class="form-control" /></div>
+                <div class="col-md-6 mb-3">
+                  <label>Condition</label
+                  ><select id="add-condition" class="form-select">
+                    <option>Good</option>
+                    <option>Damaged</option>
+                    <option>Replace</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3"><label>Value (Rp)</label><input type="number" id="add-value" class="form-control" /></div>
+                <div class="col-md-6 mb-3"><label>Qty</label><input type="number" id="add-qty" class="form-control" value="1" /></div>
+
+                <div class="col-12 mb-3"><label>Remark</label><textarea id="add-remark" class="form-control"></textarea></div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 rounded-pill">Simpan Data</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalEditBarang" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 20px; border: none">
+          <div class="modal-header bg-warning text-white" style="border-radius: 20px 20px 0 0">
+            <h5 class="modal-title fw-bold">Edit Data</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4 bg-white">
+            <form id="form-edit-barang" onsubmit="event.preventDefault(); updateBarang();">
+              <input type="hidden" id="edit-doc-id" />
+              <div class="row">
+                <div class="col-md-6 mb-3"><label>Device Name</label><input type="text" id="edit-device-name" class="form-control" required /></div>
+                <div class="col-md-6 mb-3"><label>User</label><input type="text" id="edit-user" class="form-control" /></div>
+
+                <div class="col-md-4 mb-3"><label>SN (Serial No)</label><input type="text" id="edit-sn" class="form-control" /></div>
+                <div class="col-md-4 mb-3"><label>ID (Asset ID)</label><input type="text" id="edit-id" class="form-control" /></div>
+                <div class="col-md-4 mb-3"><label>Dept</label><input type="text" id="edit-dept" class="form-control" /></div>
+
+                <div class="col-md-6 mb-3"><label>Receive Date</label><input type="date" id="edit-receive-date" class="form-control" /></div>
+                <div class="col-md-6 mb-3">
+                  <label>Condition</label
+                  ><select id="edit-condition" class="form-select">
+                    <option>Good</option>
+                    <option>Damaged</option>
+                    <option>Replace</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3"><label>Value (Rp)</label><input type="number" id="edit-value" class="form-control" /></div>
+                <div class="col-md-6 mb-3"><label>Qty</label><input type="number" id="edit-qty" class="form-control" /></div>
+
+                <div class="col-12 mb-3"><label>Remark</label><textarea id="edit-remark" class="form-control"></textarea></div>
+              </div>
+              <button type="submit" class="btn btn-warning w-100 rounded-pill text-white">Update Data</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/client.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
